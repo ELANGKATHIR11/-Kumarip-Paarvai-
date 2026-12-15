@@ -1,0 +1,20 @@
+name: KKH-25 Continuous MLOps Data Verification & Retraining
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 2 * * 0"
+
+jobs:
+  mlops-retrain:
+    name: Verify Datasets, Retrain Sentinel & Check SHA-256 Manifest
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --no-cache-dir -r backend/requirements-cloud.txt
+      - run: python -m backend.scripts.fetch_datasets --tenant-config backend/config/tenants/kanniyakumari.json --skip-cv --skip-audio
+      - run: python -m backend.scripts.bootstrap_tenant --tenant-config backend/config/tenants/kanniyakumari.json --generate-sample-ledger-csv backend/data/sample_csv --max-assets 250
+      - run: python -m backend.ml_training.mlops_pipeline --tenant-config backend/config/tenants/kanniyakumari.json

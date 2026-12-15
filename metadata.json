@@ -1,0 +1,6 @@
+{
+  "name": "KKH-25 Panchayat Infrastructure Digital Twin",
+  "description": "Tamil-first bilingual Panchayat Infrastructure Digital Twin for DRDA Kanniyakumari with interactive MapLibre GIS, DLP spatial clearance, 0-1 knapsack budget optimizer, offline Field Inspector PWA, Citizen QR health cards, and Gram Sabha reporting.",
+  "requestFramePermissions": ["camera", "microphone", "geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

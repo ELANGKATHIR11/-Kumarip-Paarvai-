@@ -1,0 +1,31 @@
+{
+  "id": "/",
+  "name": "குமரிப் பார்வை (Kumarip Paarvai) — KKH-25",
+  "short_name": "KKH-25 Twin",
+  "description": "Offline-first Tamil/English Panchayat Infrastructure Digital Twin for DRDA Kanniyakumari, Government of Tamil Nadu.",
+  "theme_color": "#0F4C5C",
+  "background_color": "#F8FAFC",
+  "display": "standalone",
+  "scope": "/",
+  "start_url": "/",
+  "icons": [
+    {
+      "src": "/pwa-192x192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/pwa-maskable-512x512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

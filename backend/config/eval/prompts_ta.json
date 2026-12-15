@@ -1,0 +1,26 @@
+{
+  "voice": "ta-IN-ValluvarNeural",
+  "purpose": "Offline ASR regression evaluation clips only (never used as runtime mock audio).",
+  "prompts": [
+    {
+      "id": "eval_ta_road_pothole",
+      "expected_defect": "road_pothole",
+      "text_ta": "கிராம தார் சாலையில் மழைநீர் தேங்கி ஆழமான குழிகள் உருவாகியுள்ளன, உடனடி சீரமைப்பு தேவை."
+    },
+    {
+      "id": "eval_ta_oht_spalling",
+      "expected_defect": "oht_spalling",
+      "text_ta": "மேல்நிலை நீர்த்தேக்க தொட்டியின் தூண்களில் கான்கிரீட் உதிர்ந்து கம்பிகள் தெரிகின்றன, நீர் கசிவு உள்ளது."
+    },
+    {
+      "id": "eval_ta_drain_silt",
+      "expected_defect": "drain_siltation",
+      "text_ta": "மழைநீர் வடிகாலில் சேறு மற்றும் பிளாஸ்டிக் கழிவுகள் அடைத்து சாலை முழுவதும் நீர் தேங்கியுள்ளது."
+    },
+    {
+      "id": "eval_ta_pond_algae",
+      "expected_defect": "pond_algae_waste",
+      "text_ta": "ஊரணி குளத்தில் ஆகாயத்தாமரை பாசி படர்ந்துள்ளது மற்றும் தடுப்புச் சுவரில் விரிசல் உள்ளது."
+    }
+  ]
+}

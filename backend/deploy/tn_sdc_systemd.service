@@ -1,0 +1,22 @@
+[Unit]
+Description=KKH-25 Panchayat Infrastructure Digital Twin API (DRDA Kanniyakumari - TN SDC)
+After=network-online.target postgresql.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=kkh25
+Group=kkh25
+WorkingDirectory=/opt/kkh25-digital-twin
+EnvironmentFile=/opt/kkh25-digital-twin/backend/.env
+ExecStart=/opt/kkh25-digital-twin/.venv/bin/uvicorn backend.main:app --host 127.0.0.1 --port 8000 --workers 2 --proxy-headers
+Restart=always
+RestartSec=5
+MemoryMax=400M
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ReadWritePaths=/opt/kkh25-digital-twin/backend/data /opt/kkh25-digital-twin/backend/artifacts
+
+[Install]
+WantedBy=multi-user.target

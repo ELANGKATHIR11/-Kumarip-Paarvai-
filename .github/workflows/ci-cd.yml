@@ -1,0 +1,34 @@
+name: KKH-25 GovTech CI/CD & Security Gate
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  frontend-verify:
+    name: Frontend Build, Typecheck & Zero-Mock Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run build
+      - run: npm run typecheck
+      - run: npm run test
+
+  backend-verify:
+    name: Backend Security, WAF, Blockchain & Pytest Gate
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install --no-cache-dir -r backend/requirements-cloud.txt pytest pytest-asyncio ruff
+      - run: ruff check backend/security/firewall.py backend/security/blockchain.py backend/agents/agentops.py backend/ml_training/mlops_pipeline.py
+      - run: pytest backend/tests -q

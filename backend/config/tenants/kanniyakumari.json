@@ -1,0 +1,265 @@
+{
+  "tenant_id": "tn-kkh",
+  "district_name_en": "Kanniyakumari",
+  "district_name_ta": "கன்னியாகுமரி",
+  "govt_banner_en": "Government of Tamil Nadu · Rural Development & Panchayat Raj Department",
+  "govt_banner_ta": "தமிழ்நாடு அரசு · ஊரக வளர்ச்சி மற்றும் ஊராட்சித் துறை",
+  "state_code": "TN",
+  "lgd_district_code": "605",
+  "plan_tier": "STATE_ENTERPRISE",
+  "map_bbox": [77.08, 8.07, 77.60, 8.58],
+  "centroid_lat": 8.1833,
+  "centroid_lon": 77.4119,
+  "default_zoom": 10.7,
+  "snapshot_years": [2023, 2024, 2025, 2026],
+  "data_sources": {
+    "overpass_mirrors": [
+      "https://overpass-api.de/api/interpreter",
+      "https://overpass.kumi.systems/api/interpreter",
+      "https://lz4.overpass-api.de/api/interpreter"
+    ],
+    "overpass_bboxes": [
+      {
+        "name": "agastheeswaram_parakkai_core",
+        "south": 8.105,
+        "west": 77.415,
+        "north": 8.165,
+        "east": 77.485
+      },
+      {
+        "name": "thovalai_rajakkamangalam_corridor",
+        "south": 8.145,
+        "west": 77.320,
+        "north": 8.210,
+        "east": 77.415
+      }
+    ],
+    "overpass_timeout_sec": 45,
+    "weather_history_years": 3,
+    "weather_forecast_days": 16,
+    "cv_hf_sources": [
+      {
+        "dataset_id": "taroii/pothole-detection",
+        "config": null,
+        "split": "train",
+        "target_class_id": 0,
+        "target_class_name": "road_pothole"
+      },
+      {
+        "dataset_id": "rimvydasrub/crackseg9k",
+        "config": null,
+        "split": "train",
+        "target_class_id": 1,
+        "target_class_name": "concrete_crack"
+      }
+    ],
+    "cv_class_names": [
+      "road_pothole",
+      "concrete_crack",
+      "drain_siltation",
+      "oht_spalling",
+      "pond_algae_waste"
+    ],
+    "eval_prompts_path": "backend/config/eval/prompts_ta.json"
+  },
+  "blocks": [
+    {
+      "lgd_code": "5811",
+      "code": "AGASTHEESWARAM",
+      "name_en": "Agastheeswaram",
+      "name_ta": "அகஸ்தீஸ்வரம்",
+      "coastal_flag": true,
+      "population": 148200,
+      "bbox": [77.42, 8.07, 77.58, 8.21],
+      "center": [77.49, 8.135],
+      "zoom": 12.2
+    },
+    {
+      "lgd_code": "5812",
+      "code": "RAJAKKAMANGALAM",
+      "name_en": "Rajakkamangalam",
+      "name_ta": "ராஜாக்கமங்கலம்",
+      "coastal_flag": true,
+      "population": 129400,
+      "bbox": [77.31, 8.09, 77.44, 8.22],
+      "center": [77.375, 8.155],
+      "zoom": 12.2
+    },
+    {
+      "lgd_code": "5813",
+      "code": "THOVALAI",
+      "name_en": "Thovalai",
+      "name_ta": "தோவாளை",
+      "coastal_flag": false,
+      "population": 112600,
+      "bbox": [77.41, 8.20, 77.59, 8.39],
+      "center": [77.495, 8.275],
+      "zoom": 11.9
+    },
+    {
+      "lgd_code": "5814",
+      "code": "KURUNTHANCODE",
+      "name_en": "Kurunthancode",
+      "name_ta": "குருந்தன்கோடு",
+      "coastal_flag": true,
+      "population": 134800,
+      "bbox": [77.24, 8.14, 77.37, 8.28],
+      "center": [77.305, 8.205],
+      "zoom": 12.1
+    },
+    {
+      "lgd_code": "5815",
+      "code": "THUCKALAY",
+      "name_en": "Thuckalay",
+      "name_ta": "தக்கலை",
+      "coastal_flag": false,
+      "population": 141500,
+      "bbox": [77.26, 8.22, 77.41, 8.38],
+      "center": [77.325, 8.275],
+      "zoom": 12.0
+    },
+    {
+      "lgd_code": "5816",
+      "code": "THIRUVATTAR",
+      "name_en": "Thiruvattar",
+      "name_ta": "திருவட்டாறு",
+      "coastal_flag": false,
+      "population": 126900,
+      "bbox": [77.21, 8.31, 77.39, 8.55],
+      "center": [77.285, 8.405],
+      "zoom": 11.7
+    },
+    {
+      "lgd_code": "5817",
+      "code": "KILLIYOOR",
+      "name_en": "Killiyoor",
+      "name_ta": "கிள்ளியூர்",
+      "coastal_flag": true,
+      "population": 138700,
+      "bbox": [77.15, 8.20, 77.27, 8.34],
+      "center": [77.21, 8.265],
+      "zoom": 12.2
+    },
+    {
+      "lgd_code": "5818",
+      "code": "MUNCHIRAI",
+      "name_en": "Munchirai",
+      "name_ta": "முன்சிறை",
+      "coastal_flag": true,
+      "population": 144100,
+      "bbox": [77.11, 8.24, 77.23, 8.38],
+      "center": [77.17, 8.305],
+      "zoom": 12.2
+    },
+    {
+      "lgd_code": "5819",
+      "code": "MELPURAM",
+      "name_en": "Melpuram",
+      "name_ta": "மேல்புறம்",
+      "coastal_flag": false,
+      "population": 121300,
+      "bbox": [77.13, 8.35, 77.27, 8.53],
+      "center": [77.20, 8.42],
+      "zoom": 11.9
+    }
+  ],
+  "schemes": [
+    {
+      "scheme_code": "MGSMT",
+      "name_en": "Mudhalvarin Grama Saalaigal Membattu Thittam (MGSMT)",
+      "name_ta": "முதல்வரின் கிராம சாலைகள் மேம்பாட்டுத் திட்டம் (MGSMT)",
+      "default_dlp_years": 5,
+      "funding_source": "STATE_TN_RDPR"
+    },
+    {
+      "scheme_code": "MGNREGA",
+      "name_en": "Mahatma Gandhi NREGA Rural Asset Works",
+      "name_ta": "மகாத்மா காந்தி தேசிய ஊரக வேலை உறுதித் திட்டம் (MGNREGA)",
+      "default_dlp_years": 2,
+      "funding_source": "CENTRAL_MORD"
+    },
+    {
+      "scheme_code": "JJM",
+      "name_en": "Jal Jeevan Mission (OHT & Water Supply)",
+      "name_ta": "ஜல் ஜீவன் மிஷன் குடிநீர் திட்டம் (JJM)",
+      "default_dlp_years": 3,
+      "funding_source": "CENTRAL_STATE_SHARED"
+    },
+    {
+      "scheme_code": "15TH_FC",
+      "name_en": "15th Finance Commission Tied & Untied Grants",
+      "name_ta": "15-வது நிதி ஆணைய மானியம் (15th FC)",
+      "default_dlp_years": 3,
+      "funding_source": "FINANCE_COMMISSION"
+    },
+    {
+      "scheme_code": "AGAMT",
+      "name_en": "Anaithu Grama Anna Marumalarchi Thittam (AGAMT)",
+      "name_ta": "அனைத்து கிராம அண்ணா மறுமலர்ச்சித் திட்டம் (AGAMT)",
+      "default_dlp_years": 3,
+      "funding_source": "STATE_TN_RDPR"
+    },
+    {
+      "scheme_code": "PMGSY",
+      "name_en": "Pradhan Mantri Gram Sadak Yojana (PMGSY)",
+      "name_ta": "பிரதம மந்திரி கிராம சாலைத் திட்டம் (PMGSY)",
+      "default_dlp_years": 5,
+      "funding_source": "CENTRAL_MORD"
+    }
+  ],
+  "scoring_policy": {
+    "aci_bands": [
+      {
+        "band": "GOOD",
+        "minAci": 80,
+        "maxAci": 100,
+        "hexColor": "#15803D",
+        "labelTa": "நன்று",
+        "labelEn": "Good"
+      },
+      {
+        "band": "FAIR",
+        "minAci": 60,
+        "maxAci": 79,
+        "hexColor": "#A16207",
+        "labelTa": "சராசரி",
+        "labelEn": "Fair"
+      },
+      {
+        "band": "POOR",
+        "minAci": 40,
+        "maxAci": 59,
+        "hexColor": "#C2410C",
+        "labelTa": "மோசம்",
+        "labelEn": "Poor"
+      },
+      {
+        "band": "CRITICAL",
+        "minAci": 0,
+        "maxAci": 39,
+        "hexColor": "#B91C1C",
+        "labelTa": "அவசர சீரமைப்பு",
+        "labelEn": "Critical"
+      }
+    ],
+    "defect_severity_weights": {
+      "road_pothole": 28.0,
+      "concrete_crack": 18.0,
+      "drain_siltation": 22.0,
+      "oht_spalling": 32.0,
+      "pond_algae_waste": 16.0
+    },
+    "spatial_buffer_meters": 25.0,
+    "duplicate_lookback_months": 36,
+    "default_geofence_meters": 150.0,
+    "max_travel_speed_kmh": 120.0,
+    "phash_hamming_threshold": 6,
+    "isolation_forest_contamination": 0.05,
+    "pulp_weights": {
+      "monsoon_risk": 0.55,
+      "aci_deficit": 0.30,
+      "population_impact": 0.15
+    },
+    "block_equity_cap_ratio": 0.45
+  }
+}

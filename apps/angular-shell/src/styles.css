@@ -1,0 +1,59 @@
+@import "tailwindcss";
+@source "../../../packages/react-gis-studio/src";
+@import "@kkh25/react-gis-studio/style.css";
+
+@layer base {
+  :root {
+    --font-sans: "Noto Sans Tamil", "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+    --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+    --drda-primary: #0F4C5C;
+    --drda-primary-hover: #0B3945;
+    --drda-tint: #EEF6F8;
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: #F8FAFC;
+    color: #0F172A;
+  }
+
+  html[lang="ta"] body {
+    line-height: 1.6;
+  }
+
+  html[lang="en"] body {
+    line-height: 1.5;
+  }
+}
+
+.font-mono-tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+@media print {
+  @page {
+    size: A4 portrait;
+    margin: 12mm;
+  }
+
+  body {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+
+  .no-print {
+    display: none !important;
+  }
+
+  .print-break-inside-avoid {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+}
