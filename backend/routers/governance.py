@@ -751,3 +751,39 @@ async def verify_public_blockchain_tx(tx_id: str, tenant_id: str = "tn-kkh") -> 
         )
     return proof
 
+
+class GemmaAnalyzePayload(BaseModel):
+    prompt: str = Field(min_length=3, max_length=2000)
+    systemPrompt: str | None = Field(default=None, max_length=500)
+    maxNewTokens: int = Field(default=256, ge=16, le=1024)
+
+
+@router.get("/api/v1/ai/gemma/status")
+async def get_local_gemma_status(
+    _principal: AuthenticatedPrincipal = Depends(get_current_principal),
+) -> dict[str, Any]:
+    from backend.ai.gemma_engine import get_local_gemma_engine
+
+    return get_local_gemma_engine().status()
+
+
+@router.post("/api/v1/ai/gemma/analyze")
+async def run_local_gemma_analysis(
+    payload: GemmaAnalyzePayload,
+    _principal: AuthenticatedPrincipal = Depends(
+        require_roles(UserRole.DRDA_ADMIN, UserRole.BLOCK_ENGINEER, UserRole.SAAS_SUPER_ADMIN)
+    ),
+) -> dict[str, Any]:
+    import asyncio
+
+    from backend.ai.gemma_engine import get_local_gemma_engine
+
+    engine = get_local_gemma_engine()
+    return await asyncio.to_thread(
+        engine.generate_text,
+        payload.prompt,
+        system_prompt=payload.systemPrompt
+        or "You are a concise, factual GovTech AI assistant for DRDA Kanniyakumari.",
+        max_new_tokens=payload.maxNewTokens,
+    )
+
