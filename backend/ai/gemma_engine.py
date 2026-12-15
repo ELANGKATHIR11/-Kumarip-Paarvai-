@@ -9,33 +9,49 @@ Loads `backend/artifacts/models/gemma-4-E2B-it` directly from disk for:
 
 from __future__ import annotations
 
+import os
 import threading
 from pathlib import Path
 from typing import Any
 
+DEFAULT_PFLASH_PATH = Path(
+    os.environ.get("POLARFLASH_MODEL_PATH", r"F:\POLAR-FLASH\models\gemma-4-E2B\gemma-4-E2B_it.pflash")
+)
 DEFAULT_GEMMA_DIR = Path(__file__).resolve().parents[1] / "artifacts" / "models" / "gemma-4-E2B-it"
 
 
 class LocalGemma4Engine:
-    """Lazy-loaded, thread-safe local Gemma 4 E2B engine using Hugging Face Transformers."""
+    """Lazy-loaded, thread-safe local Gemma 4 E2B engine (POLAR-FLASH `.pflash` + Transformers fallback)."""
 
-    def __init__(self, model_dir: Path | str = DEFAULT_GEMMA_DIR) -> None:
+    def __init__(
+        self,
+        model_dir: Path | str = DEFAULT_GEMMA_DIR,
+        pflash_path: Path | str = DEFAULT_PFLASH_PATH,
+    ) -> None:
         self.model_dir = Path(model_dir)
+        self.pflash_path = Path(pflash_path)
         self._lock = threading.Lock()
         self._processor: Any = None
         self._model: Any = None
+        self._pflash_reader: Any = None
         self._device: str = "cpu"
         self._load_error: str | None = None
 
+    def is_pflash_available(self) -> bool:
+        return self.pflash_path.is_file()
+
     def is_downloaded(self) -> bool:
-        return (self.model_dir / "config.json").is_file()
+        return self.is_pflash_available() or (self.model_dir / "config.json").is_file()
 
     def status(self) -> dict[str, Any]:
+        size_mb = round(self.pflash_path.stat().st_size / (1024 * 1024), 2) if self.is_pflash_available() else None
         return {
-            "modelId": "gemma-4-E2B-it",
-            "localPath": str(self.model_dir),
+            "modelId": "gemma-4-E2B-it (POLAR-FLASH)" if self.is_pflash_available() else "gemma-4-E2B-it",
+            "format": "pflash" if self.is_pflash_available() else "safetensors",
+            "localPath": str(self.pflash_path if self.is_pflash_available() else self.model_dir),
+            "sizeMb": size_mb,
             "downloaded": self.is_downloaded(),
-            "loaded": self._model is not None,
+            "loaded": self._pflash_reader is not None or self._model is not None,
             "device": self._device,
             "error": self._load_error,
         }
