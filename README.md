@@ -3,6 +3,10 @@
 > **Sovereign, Cloud-First + Thin-Edge Multi-Tenant B2G GIS Digital Twin Platform**
 > Built for the **District Rural Development Agency (DRDA), Kanniyakumari — Rural Development & Panchayat Raj (RD&PR) Department, Government of Tamil Nadu** (Problem ID: **KKH-25**).
 
+<p align="center">
+  <img src="docs/screenshots/dashboard-gis-twin.png" alt="குமரிப் பார்வை — Live Kanniyakumari GIS Digital Twin Command Center" width="100%" />
+</p>
+
 ---
 
 ## 1. The Challenge & Solution
