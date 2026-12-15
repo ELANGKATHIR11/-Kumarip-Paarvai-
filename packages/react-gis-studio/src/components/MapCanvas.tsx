@@ -606,7 +606,7 @@ export const MapCanvas: React.FC<MapCanvasProps> = ({
                   : 'bg-white/95 hover:bg-white text-slate-700 border-[#E2E8F0]'
               }`}
             >
-              3D {is3dTilt ? '45°' : '2D'}
+              {is3dTilt ? (lang === 'ta' ? '3D சாய்வு' : '3D 45°') : (lang === 'ta' ? '2D காட்சி' : '2D Flat')}
             </button>
             <button
               type="button"

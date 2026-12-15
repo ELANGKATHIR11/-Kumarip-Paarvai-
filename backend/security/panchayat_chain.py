@@ -13,6 +13,7 @@ import copy
 import hashlib
 import hmac
 import json
+import secrets
 import uuid
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -109,27 +110,27 @@ class PanchayatGovernanceNetwork:
         self.anchor_dir = anchor_dir or Path("backend/artifacts/blockchain_anchors")
         self.anchor_dir.mkdir(parents=True, exist_ok=True)
 
-        # Register 4 independent permissioned nodes (f=1 fault tolerance => quorum >= 3)
+        # Register 4 independent permissioned nodes with cryptographically random secrets
         self.nodes: dict[str, PermissionedNode] = {
             f"{tenant_id}-panchayat-01": PermissionedNode(
                 node_id=f"{tenant_id}-panchayat-01",
                 tier="PANCHAYAT_NODE",
-                signing_secret=_sha256_hex(f"{tenant_id}:panchayat-01"),
+                signing_secret=secrets.token_hex(32),
             ),
             f"{tenant_id}-block-val-01": PermissionedNode(
                 node_id=f"{tenant_id}-block-val-01",
                 tier="BLOCK_VALIDATOR",
-                signing_secret=_sha256_hex(f"{tenant_id}:block-val-01"),
+                signing_secret=secrets.token_hex(32),
             ),
             f"{tenant_id}-district-val-01": PermissionedNode(
                 node_id=f"{tenant_id}-district-val-01",
                 tier="DISTRICT_VALIDATOR",
-                signing_secret=_sha256_hex(f"{tenant_id}:district-val-01"),
+                signing_secret=secrets.token_hex(32),
             ),
             f"{tenant_id}-audit-val-01": PermissionedNode(
                 node_id=f"{tenant_id}-audit-val-01",
                 tier="DISTRICT_VALIDATOR",
-                signing_secret=_sha256_hex(f"{tenant_id}:audit-val-01"),
+                signing_secret=secrets.token_hex(32),
             ),
         }
         self._init_genesis_block()

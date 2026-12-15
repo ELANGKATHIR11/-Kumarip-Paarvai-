@@ -261,7 +261,7 @@ import {ToastService} from '../../../core/toast.service';
                     <td class="px-4 py-2.5 font-mono-tabular">{{ m.version }}</td>
                     <td class="px-4 py-2.5 text-slate-600">{{ m.task }}</td>
                     <td class="px-4 py-2.5 font-mono-tabular font-bold text-[#0F4C5C]">
-                      {{ m.rocAuc.toFixed(3) }}
+                      {{ m.rocAuc > 0 ? m.rocAuc.toFixed(3) : (m.f1Score != null ? 'F1 ' + m.f1Score.toFixed(3) : 'N/A') }}
                     </td>
                     <td class="px-4 py-2.5 font-semibold">{{ m.status }}</td>
                   </tr>
@@ -275,7 +275,7 @@ import {ToastService} from '../../../core/toast.service';
       <section class="rounded-xl border border-slate-200 bg-white p-4 shadow-xs space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
           <h2 class="text-sm font-bold text-slate-900">
-            Input Security, Tamper-Evident Audit Ledger, AgentOps & MLOps
+            {{ langSvc.lang() === 'ta' ? 'பாதுகாப்பு, தணிக்கைச் சங்கிலி, ஏஜென்ட் & MLOps நிலை' : 'Input Security, Tamper-Evident Audit Ledger, AgentOps & MLOps' }}
           </h2>
           <button
             type="button"
@@ -283,44 +283,56 @@ import {ToastService} from '../../../core/toast.service';
             [disabled]="runningMlops()"
             class="rounded-lg bg-[#0F4C5C] px-3 py-1.5 text-xs font-semibold text-white hover:bg-[#0B3A47] disabled:opacity-50"
           >
-            {{ runningMlops() ? 'Retraining...' : 'Run MLOps Verification & Retrain' }}
+            {{
+              runningMlops()
+                ? (langSvc.lang() === 'ta' ? 'மீள்பயிற்சி நடைபெறுகிறது...' : 'Retraining...')
+                : (langSvc.lang() === 'ta' ? 'MLOps சரிபார்ப்பு & மீள்பயிற்சி' : 'Run MLOps Verification & Retrain')
+            }}
           </button>
         </div>
 
         <div class="grid gap-3 md:grid-cols-3 text-xs">
           <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-1">
-            <div class="font-semibold text-slate-700">Input Security Filter</div>
+            <div class="font-semibold text-slate-700">
+              {{ langSvc.lang() === 'ta' ? 'உள்ளீட்டுப் பாதுகாப்பு வடிகட்டி' : 'Input Security Filter' }}
+            </div>
             @if (wafStatus(); as w) {
-              <div class="text-emerald-700 font-bold">{{ w.status }} · {{ w.rulesLoaded }} Rules</div>
-              <div class="text-slate-600">Inspected: {{ w.inspectedRequests }} · Blocked: {{ w.blockedRequests }}</div>
+              <div class="text-emerald-700 font-bold">{{ w.status }} · {{ w.rulesLoaded }} {{ langSvc.lang() === 'ta' ? 'விதிகள்' : 'Rules' }}</div>
+              <div class="text-slate-600">
+                {{ langSvc.lang() === 'ta' ? 'ஆய்வு' : 'Inspected' }}: {{ w.inspectedRequests }} · {{ langSvc.lang() === 'ta' ? 'தடுக்கப்பட்டது' : 'Blocked' }}: {{ w.blockedRequests }}
+              </div>
             } @else {
-              <div class="text-slate-500">Loading security filter telemetry...</div>
+              <div class="text-slate-500">{{ langSvc.lang() === 'ta' ? 'ஏற்றுகிறது...' : 'Loading...' }}</div>
             }
           </div>
 
           <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-1">
-            <div class="font-semibold text-slate-700">Tamper-Evident Audit Ledger (SHA-256 + Merkle)</div>
+            <div class="font-semibold text-slate-700">
+              {{ langSvc.lang() === 'ta' ? 'தணிக்கைச் சங்கிலி (SHA-256 + Merkle)' : 'Tamper-Evident Audit Ledger (SHA-256 + Merkle)' }}
+            </div>
             @if (blockchainStatus(); as b) {
               <div class="text-emerald-700 font-bold">
-                {{ b.chainValid ? 'VALID' : 'INVALID' }} · Height {{ b.blockHeight }}
+                {{ b.chainValid ? (langSvc.lang() === 'ta' ? 'சரிபார்க்கப்பட்டது' : 'VALID') : 'INVALID' }} · {{ langSvc.lang() === 'ta' ? 'தொகுதிகள்' : 'Blocks' }}: {{ b.blockHeight }}
               </div>
               <div class="font-mono text-[11px] text-slate-600 truncate">
                 Merkle: {{ b.merkleRoot }}
               </div>
             } @else {
-              <div class="text-slate-500">Loading Merkle anchor...</div>
+              <div class="text-slate-500">{{ langSvc.lang() === 'ta' ? 'ஏற்றுகிறது...' : 'Loading...' }}</div>
             }
           </div>
 
           <div class="rounded-lg border border-slate-200 bg-slate-50 p-3 space-y-1">
-            <div class="font-semibold text-slate-700">AgentOps Telemetry</div>
+            <div class="font-semibold text-slate-700">
+              {{ langSvc.lang() === 'ta' ? 'ஏஜென்ட் செயல்பாட்டு அளவீடுகள்' : 'AgentOps Telemetry' }}
+            </div>
             @if (agentOps(); as a) {
               <div class="text-[#0F4C5C] font-bold">
-                Runs: {{ a.totalRuns }} · Success: {{ (a.overallSuccessRate * 100).toFixed(0) }}%
+                {{ langSvc.lang() === 'ta' ? 'இயக்கங்கள்' : 'Runs' }}: {{ a.totalRuns }} · {{ langSvc.lang() === 'ta' ? 'வெற்றி' : 'Success' }}: {{ (a.overallSuccessRate * 100).toFixed(0) }}%
               </div>
               <div class="text-slate-600">p50: {{ a.p50LatencyMs }}ms · p95: {{ a.p95LatencyMs }}ms</div>
             } @else {
-              <div class="text-slate-500">Loading AgentOps metrics...</div>
+              <div class="text-slate-500">{{ langSvc.lang() === 'ta' ? 'ஏற்றுகிறது...' : 'Loading...' }}</div>
             }
           </div>
         </div>
