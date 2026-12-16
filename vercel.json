@@ -1,36 +1,21 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "services": {
-    "api": {
-      "root": ".",
-      "framework": "fastapi",
-      "entrypoint": "backend.main:app"
-    },
-    "web": {
-      "root": ".",
-      "installCommand": "npm install",
-      "buildCommand": "npm run build",
-      "outputDirectory": "apps/angular-shell/dist/angular-shell/browser"
-    }
-  },
+  "framework": null,
+  "installCommand": "npm install",
+  "buildCommand": "npm run build",
+  "outputDirectory": "apps/angular-shell/dist/angular-shell/browser",
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": {
-        "service": "api"
-      }
+      "destination": "https://kkh25-digital-twin-api.onrender.com/api/$1"
     },
     {
       "source": "/health",
-      "destination": {
-        "service": "api"
-      }
+      "destination": "https://kkh25-digital-twin-api.onrender.com/health"
     },
     {
       "source": "/(.*)",
-      "destination": {
-        "service": "web"
-      }
+      "destination": "/index.html"
     }
   ]
 }
