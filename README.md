@@ -10,9 +10,11 @@
 ---
 
 ## 1. The Challenge & Solution
+
 Information about Rural Development assets—**Rural Roads, Overhead Tanks (OHTs), Drains, Public Buildings, Ponds & Minor Tanks, and Streetlights**—is scattered across disconnected registers, making it difficult for officers to plan repairs, avoid duplicate funding, or track lifetime public spend (`₹`) per asset.
 
 **குமரிப் பார்வை (*Kumarip Paarvai*)** puts every Panchayat asset on **one live PostGIS GIS Digital Twin**, pairing each physical asset's permanent **Canonical LGD Asset UID** with:
+
 - **Standardized `0–100` Asset Condition Index (ACI)** & **2023–2026 Temporal Condition Timeline**
 - **Automated Spatial Overlap & Active Contractor DLP Lockout Guardrail** (`RED_DLP_LOCKOUT` / `GREEN_CLEARED`)
 - **Mathematical Repair Budget Optimization** via **PuLP 0–1 Integer Linear Programming** (excluding active-DLP assets)
@@ -69,6 +71,7 @@ flowchart TB
 ---
 
 ## 3. Tech Stack (Zero Docker · Bare-Metal Windows & Linux)
+
 - **Frontend**: Angular 22 (Standalone + Signals + `@angular/service-worker` + Tailwind CSS v4 + Dexie.js) + React 19 (Vite Library Mode + MapLibre GL JS + Recharts) + `@kkh25/shared-core` (Tamil `ta` default + English `en` i18n, zero-mock `LiveApiClient`).
 - **Backend**: Python 3.11+ / FastAPI / SQLAlchemy Async / `asyncpg` / GeoAlchemy2 / PostgreSQL 16 + PostGIS + Native RLS across all 15 tables.
 - **AI / ML / DL**: LangGraph (5 agents), `scikit-learn` (`IsolationForest`), `PuLP` (`CBC` 0–1 ILP), `YOLO26n` (`onnxruntime`), local `google/gemma-4-E2B-it` (`transformers`, zero Ollama), Open-Meteo ERA5 weather & AWS/Mapzen Terrarium DEM elevation.
@@ -84,6 +87,7 @@ start_all.bat
 ```
 
 Or run verification manually:
+
 ```bash
 npm install
 npm run build
@@ -94,5 +98,6 @@ python -m pytest backend/tests -q
 ---
 
 ## 5. Verification & Audit Documentation
+
 - [REMEDIATION_BASELINE.md](docs/REMEDIATION_BASELINE.md) · [REMEDIATION_REPORT.md](docs/REMEDIATION_REPORT.md) · [REMEDIATION_STATUS.md](docs/REMEDIATION_STATUS.md)
 - [SECURITY_AUDIT.md](docs/SECURITY_AUDIT.md) · [AI_ML_VALIDATION_REPORT.md](docs/AI_ML_VALIDATION_REPORT.md) · [DATA_PROVENANCE.md](docs/DATA_PROVENANCE.md) · [DEPLOYMENT_GUIDE.md](docs/DEPLOYMENT_GUIDE.md)

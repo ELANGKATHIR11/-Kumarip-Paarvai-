@@ -25,7 +25,9 @@ function resolveDefaultApiUrl(): string {
     host === '127.0.0.1' ||
     host.startsWith('192.168.') ||
     host.startsWith('10.');
-  return isLocal ? `http://${host}:8000` : '';
+  return isLocal
+    ? `http://${host}:8000`
+    : 'https://integration-facial-extreme-lion.trycloudflare.com';
 }
 
 const defaultApiUrl = resolveDefaultApiUrl();

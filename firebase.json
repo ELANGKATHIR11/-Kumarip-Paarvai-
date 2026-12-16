@@ -1,0 +1,16 @@
+{
+  "hosting": {
+    "public": "apps/angular-shell/dist/angular-shell/browser",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  }
+}
