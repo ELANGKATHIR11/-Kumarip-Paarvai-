@@ -7,11 +7,11 @@
   "rewrites": [
     {
       "source": "/api/(.*)",
-      "destination": "https://kkh25-digital-twin-api.onrender.com/api/$1"
+      "destination": "https://integration-facial-extreme-lion.trycloudflare.com/api/$1"
     },
     {
       "source": "/health",
-      "destination": "https://kkh25-digital-twin-api.onrender.com/health"
+      "destination": "https://integration-facial-extreme-lion.trycloudflare.com/health"
     },
     {
       "source": "/(.*)",
