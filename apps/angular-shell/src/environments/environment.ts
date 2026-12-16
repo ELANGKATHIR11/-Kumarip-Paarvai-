@@ -17,10 +17,20 @@ function readRuntimeConfig(): {API_BASE_URL?: string; DEFAULT_TENANT_ID?: string
 
 const runtime = readRuntimeConfig();
 
-const defaultApiUrl =
-  typeof window !== 'undefined' ? `http://${window.location.hostname}:8000` : 'http://localhost:8000';
+function resolveDefaultApiUrl(): string {
+  if (typeof window === 'undefined') return '';
+  const host = window.location.hostname;
+  const isLocal =
+    host === 'localhost' ||
+    host === '127.0.0.1' ||
+    host.startsWith('192.168.') ||
+    host.startsWith('10.');
+  return isLocal ? `http://${host}:8000` : '';
+}
+
+const defaultApiUrl = resolveDefaultApiUrl();
 
 export const environment: AppEnvironment = {
-  apiBaseUrl: (runtime.API_BASE_URL || defaultApiUrl).replace(/\/+$/, ''),
+  apiBaseUrl: (runtime.API_BASE_URL ?? defaultApiUrl).replace(/\/+$/, ''),
   defaultTenantId: runtime.DEFAULT_TENANT_ID || 'tn-drda',
 };
