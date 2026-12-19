@@ -225,3 +225,33 @@ def compute_next_lockout(
     if next_count >= cfg.MAX_FAILED_LOGINS:
         return next_count, ref + timedelta(minutes=cfg.LOCKOUT_MINUTES)
     return next_count, None
+
+
+def _derive_mfa_key(settings: Settings | None = None) -> bytes:
+    """Derive a 32-byte AES-256-GCM key from PHONE_HASH_SALT (or JWT key material)."""
+    cfg = settings or get_settings()
+    seed = (cfg.PHONE_HASH_SALT or cfg.JWT_PRIVATE_KEY_PEM or "kkh25-dev-mfa-key").encode("utf-8")
+    return hashlib.sha256(b"kkh25-mfa-v1:" + seed).digest()
+
+
+def encrypt_mfa_secret(plain_secret: str, settings: Settings | None = None) -> str:
+    """Encrypt a TOTP Base32 secret with AES-256-GCM and return base64(nonce + ciphertext)."""
+    import base64
+    import os
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+    key = _derive_mfa_key(settings)
+    nonce = os.urandom(12)
+    ct = AESGCM(key).encrypt(nonce, plain_secret.encode("utf-8"), None)
+    return base64.b64encode(nonce + ct).decode("ascii")
+
+
+def decrypt_mfa_secret(encoded: str, settings: Settings | None = None) -> str:
+    """Decrypt a base64(nonce + ciphertext) AES-256-GCM TOTP secret."""
+    import base64
+    from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+    raw = base64.b64decode(encoded.encode("ascii"))
+    nonce, ct = raw[:12], raw[12:]
+    key = _derive_mfa_key(settings)
+    return AESGCM(key).decrypt(nonce, ct, None).decode("utf-8")

@@ -421,8 +421,12 @@ class MfaVerifyRequest(BaseModel):
 async def enroll_mfa(
     principal: AuthenticatedPrincipal = Depends(get_current_principal),
 ) -> dict[str, Any]:
-    """Generate a TOTP RFC 6238 secret and 10 single-use recovery codes via Rust/PyO3."""
+    """Generate a TOTP RFC 6238 secret and 10 single-use recovery codes via Rust/PyO3.
+
+    Persists the secret encrypted with AES-256-GCM and recovery codes as SHA-256 hashes.
+    """
     from backend.security import rust_bridge
+    from backend.security.auth import encrypt_mfa_secret
 
     if not rust_bridge.RUST_CORE_AVAILABLE:
         raise ProblemException(
@@ -433,6 +437,30 @@ async def enroll_mfa(
         )
     secret = rust_bridge.generate_totp_secret()
     recovery_codes = rust_bridge.generate_recovery_codes(10)
+    secret_enc = encrypt_mfa_secret(secret)
+    recovery_hashes = [rust_bridge.sha256_hex(c) for c in recovery_codes]
+
+    session_factory = get_session_factory()
+    async with session_factory() as session, session.begin():
+        await apply_rls_tenant_context(session, principal.tenantId)
+        await session.execute(
+            text(
+                """
+                UPDATE users
+                SET mfa_secret_enc = :secret_enc,
+                    mfa_recovery_hashes = CAST(:recovery_hashes AS json),
+                    mfa_enabled = false
+                WHERE tenant_id = :tenant_id AND user_id = :user_id
+                """
+            ),
+            {
+                "secret_enc": secret_enc,
+                "recovery_hashes": __import__("json").dumps(recovery_hashes),
+                "tenant_id": principal.tenantId,
+                "user_id": principal.userId,
+            },
+        )
+
     otpauth_uri = (
         f"otpauth://totp/KKH25:{principal.email}?secret={secret}&issuer=KKH25-DRDA&digits=6&period=30"
     )
@@ -440,6 +468,7 @@ async def enroll_mfa(
         "secret": secret,
         "otpauthUri": otpauth_uri,
         "recoveryCodes": recovery_codes,
+        "persisted": True,
     }
 
 
@@ -448,8 +477,9 @@ async def verify_mfa(
     payload: MfaVerifyRequest,
     principal: AuthenticatedPrincipal = Depends(get_current_principal),
 ) -> dict[str, Any]:
-    """Verify a 6-digit TOTP code using constant-time Rust/PyO3 verification."""
+    """Verify a 6-digit TOTP code against the encrypted stored secret and activate MFA."""
     from backend.security import rust_bridge
+    from backend.security.auth import decrypt_mfa_secret
 
     if not rust_bridge.RUST_CORE_AVAILABLE:
         raise ProblemException(
@@ -458,12 +488,40 @@ async def verify_mfa(
             detail="Compiled Rust PyO3 module 'kkh25_core' is required for TOTP MFA.",
             code="MFA_ENGINE_UNAVAILABLE",
         )
-    valid = rust_bridge.verify_totp_code(payload.secret, payload.code, skew_steps=1)
-    if not valid:
-        raise ProblemException(
-            status=401,
-            title="Invalid MFA Code",
-            detail="The 6-digit TOTP verification code is invalid or expired.",
-            code="INVALID_MFA_CODE",
+
+    secret_to_verify = payload.secret
+    session_factory = get_session_factory()
+    async with session_factory() as session, session.begin():
+        await apply_rls_tenant_context(session, principal.tenantId)
+        row = (
+            await session.execute(
+                text(
+                    """
+                    SELECT mfa_secret_enc FROM users
+                    WHERE tenant_id = :tenant_id AND user_id = :user_id
+                    """
+                ),
+                {"tenant_id": principal.tenantId, "user_id": principal.userId},
+            )
+        ).mappings().first()
+        if row and row["mfa_secret_enc"]:
+            secret_to_verify = decrypt_mfa_secret(str(row["mfa_secret_enc"]))
+
+        valid = rust_bridge.verify_totp_code(secret_to_verify, payload.code, skew_steps=1)
+        if not valid:
+            raise ProblemException(
+                status=401,
+                title="Invalid MFA Code",
+                detail="The 6-digit TOTP verification code is invalid or expired.",
+                code="INVALID_MFA_CODE",
+            )
+        await session.execute(
+            text(
+                """
+                UPDATE users SET mfa_enabled = true
+                WHERE tenant_id = :tenant_id AND user_id = :user_id
+                """
+            ),
+            {"tenant_id": principal.tenantId, "user_id": principal.userId},
         )
-    return {"verified": True, "userId": principal.userId}
+    return {"verified": True, "mfaEnabled": True, "userId": principal.userId}
