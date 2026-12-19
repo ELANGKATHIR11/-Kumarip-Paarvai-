@@ -25,6 +25,10 @@ Rural infrastructure data—covering **Rural Roads, Overhead Tanks (OHTs), Storm
 
 ## 2. Detailed End-to-End System Architecture
 
+<p align="center">
+  <img src="docs/screenshots/architecture-diagram.jpg" alt="குமரிப் பார்வை — Full Module Architecture Diagram (User Applications, API & Security, Governance & AI, Data & Models)" width="100%" />
+</p>
+
 ```mermaid
 flowchart TB
     subgraph Users["Actors & External Clients"]
