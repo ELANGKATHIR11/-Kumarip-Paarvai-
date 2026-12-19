@@ -11,7 +11,7 @@ services:
     environment:
       ENV: production
       DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://kkh25:kkh25_change_me@db:5432/kkh25}
-      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,https://localhost,https://127.0.0.1}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000,https://localhost,https://127.0.0.1,https://kumarip-paarvai-kkh25.web.app,https://kumarip-paarvai-kkh25.firebaseapp.com}
     ports:
       # Bound to localhost by default; put TLS reverse proxy or host firewall in front
       - "127.0.0.1:8000:8000"

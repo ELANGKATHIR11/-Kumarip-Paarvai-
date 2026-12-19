@@ -27,7 +27,7 @@ function resolveDefaultApiUrl(): string {
     host.startsWith('10.');
   return isLocal
     ? `http://${host}:8000`
-    : 'https://hoping-context-nil-aggregate.trycloudflare.com';
+    : 'https://production-integrating-tribune-phillips.trycloudflare.com';
 }
 
 const defaultApiUrl = resolveDefaultApiUrl();
