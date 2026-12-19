@@ -410,3 +410,60 @@ async def get_me(
     principal: AuthenticatedPrincipal = Depends(get_current_principal),
 ) -> dict[str, Any]:
     return principal.model_dump()
+
+
+class MfaVerifyRequest(BaseModel):
+    secret: str = Field(min_length=16, max_length=128)
+    code: str = Field(min_length=6, max_length=8)
+
+
+@router.post("/api/v1/auth/mfa/enroll")
+async def enroll_mfa(
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+) -> dict[str, Any]:
+    """Generate a TOTP RFC 6238 secret and 10 single-use recovery codes via Rust/PyO3."""
+    from backend.security import rust_bridge
+
+    if not rust_bridge.RUST_CORE_AVAILABLE:
+        raise ProblemException(
+            status=503,
+            title="MFA Engine Unavailable",
+            detail="Compiled Rust PyO3 module 'kkh25_core' is required for TOTP MFA.",
+            code="MFA_ENGINE_UNAVAILABLE",
+        )
+    secret = rust_bridge.generate_totp_secret()
+    recovery_codes = rust_bridge.generate_recovery_codes(10)
+    otpauth_uri = (
+        f"otpauth://totp/KKH25:{principal.email}?secret={secret}&issuer=KKH25-DRDA&digits=6&period=30"
+    )
+    return {
+        "secret": secret,
+        "otpauthUri": otpauth_uri,
+        "recoveryCodes": recovery_codes,
+    }
+
+
+@router.post("/api/v1/auth/mfa/verify")
+async def verify_mfa(
+    payload: MfaVerifyRequest,
+    principal: AuthenticatedPrincipal = Depends(get_current_principal),
+) -> dict[str, Any]:
+    """Verify a 6-digit TOTP code using constant-time Rust/PyO3 verification."""
+    from backend.security import rust_bridge
+
+    if not rust_bridge.RUST_CORE_AVAILABLE:
+        raise ProblemException(
+            status=503,
+            title="MFA Engine Unavailable",
+            detail="Compiled Rust PyO3 module 'kkh25_core' is required for TOTP MFA.",
+            code="MFA_ENGINE_UNAVAILABLE",
+        )
+    valid = rust_bridge.verify_totp_code(payload.secret, payload.code, skew_steps=1)
+    if not valid:
+        raise ProblemException(
+            status=401,
+            title="Invalid MFA Code",
+            detail="The 6-digit TOTP verification code is invalid or expired.",
+            code="INVALID_MFA_CODE",
+        )
+    return {"verified": True, "userId": principal.userId}

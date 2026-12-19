@@ -1,0 +1,76 @@
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: kkh25-app
+    restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      ENV: production
+      DATABASE_URL: ${DATABASE_URL:-postgresql+asyncpg://kkh25:kkh25_change_me@db:5432/kkh25}
+    ports:
+      # Bound to localhost by default; put TLS reverse proxy or host firewall in front
+      - "127.0.0.1:8000:8000"
+    networks:
+      - kkh25_internal
+    depends_on:
+      db:
+        condition: service_healthy
+    mem_limit: 512m
+    memswap_limit: 512m
+    cpus: "1.0"
+    read_only: true
+    tmpfs:
+      - /tmp:size=64m
+    security_opt:
+      - no-new-privileges:true
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  db:
+    image: postgis/postgis:16-3.4-alpine
+    container_name: kkh25-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-kkh25}
+      POSTGRES_USER: ${POSTGRES_USER:-kkh25}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-kkh25_change_me}
+    command:
+      - postgres
+      - -c
+      - shared_buffers=64MB
+      - -c
+      - work_mem=4MB
+      - -c
+      - max_connections=30
+    volumes:
+      - kkh25_pgdata:/var/lib/postgresql/data
+    networks:
+      - kkh25_internal
+    # No host port published — reachable only inside kkh25_internal
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-kkh25} -d ${POSTGRES_DB:-kkh25}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    mem_limit: 384m
+    memswap_limit: 384m
+    cpus: "0.75"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  kkh25_internal:
+    driver: bridge
+
+volumes:
+  kkh25_pgdata:

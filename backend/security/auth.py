@@ -172,7 +172,9 @@ def generate_refresh_token() -> tuple[str, str]:
 
 
 def hash_refresh_token(raw_token: str) -> str:
-    return hashlib.sha256(raw_token.encode("utf-8")).hexdigest()
+    from backend.security import rust_bridge
+
+    return rust_bridge.sha256_hex(raw_token)
 
 
 def set_refresh_cookie(

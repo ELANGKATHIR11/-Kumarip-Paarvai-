@@ -102,9 +102,15 @@ def require_roles(*allowed_roles: UserRole) -> Callable[..., AuthenticatedPrinci
     async def _dependency(
         principal: AuthenticatedPrincipal = Depends(get_current_principal),
     ) -> AuthenticatedPrincipal:
-        if principal.role == UserRole.SAAS_SUPER_ADMIN:
-            return principal
-        if principal.role not in allowed:
+        from backend.security import rust_bridge
+
+        authorized = rust_bridge.check_rbac_and_block_scope(
+            principal.role.value,
+            [r.value for r in allowed],
+            principal.assignedBlockCode,
+            None,
+        )
+        if not authorized:
             raise ProblemException(
                 status=403,
                 title="Insufficient Role Permissions",

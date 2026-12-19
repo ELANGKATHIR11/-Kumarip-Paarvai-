@@ -49,10 +49,18 @@ _WAF_STATE: dict[str, Any] = {
 
 
 def inspect_payload_for_waf(raw_text: str) -> str | None:
-    """Return matching WAF rule ID if suspicious signature is detected, else None."""
+    """Return matching WAF rule ID if suspicious signature is detected, else None.
+
+    Uses the compiled Rust/PyO3 `kkh25_core` linear-time RegexSet (GIL released)
+    when available, with pure-Python regex fallback for local non-Docker dev.
+    """
     if not raw_text:
         return None
     decoded = unquote(raw_text)
+    from backend.security import rust_bridge
+
+    if rust_bridge.RUST_CORE_AVAILABLE:
+        return rust_bridge.inspect_payload_waf(decoded) or rust_bridge.inspect_payload_waf(raw_text)
     for rule_id, pattern in WAF_RULES:
         if pattern.search(decoded) or pattern.search(raw_text):
             return rule_id

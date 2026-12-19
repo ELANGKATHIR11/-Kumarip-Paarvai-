@@ -1,0 +1,17 @@
+.git
+.github
+.vscode
+.firebase
+.pytest_cache
+.ruff_cache
+node_modules
+**/node_modules
+**/__pycache__
+**/.venv
+**/dist
+**/.angular
+rust-core/target
+docs/
+backend/tests/
+*.log
+.env

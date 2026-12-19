@@ -35,47 +35,43 @@ flowchart TB
         REP["Governance & Reports Hub (/reports)\nGram Sabha PDF · SASTA Pack · QR Plates · AI/Security Telemetry"]
     end
 
-    subgraph Sec["GovTech Security & Audit Layer"]
-        WAF["Input Security Filter (SQLi / XSS / Traversal / SSRF)"]
-        AUTH["Argon2id + RS256 JWT + Rotating HttpOnly Refresh Cookies + Fail-Closed RBAC"]
+    subgraph Sec["Rust/PyO3 Security Core (`kkh25_core`) + Local Firewall"]
+        WAF["ReDoS-Safe Rust WAF (`RegexSet`, GIL Released) + Host Firewall Scripts"]
+        AUTH["Argon2id + RS256 JWT + TOTP RFC 6238 MFA + Rotating HttpOnly Cookies"]
+        RBAC["Fail-Closed 5-Role RBAC + Block-Scope BOLA/IDOR Checks"]
         AUDIT["SHA-256 Hash-Chained Audit Ledger + RS256 Merkle Proofs"]
-        PBFT["3-Tier Permissioned Panchayat Governance Network\nPanchayat Node -> Block Validator -> District PBFT Quorum (2f+1)"]
     end
 
-    subgraph Core["FastAPI Async Core + PostgreSQL 16 / PostGIS (RLS on All 15 Tables)"]
-        API["FastAPI Routers (Auth, Assets/MVT, Sync/AI, Governance, Public Interop)"]
-        DB[("PostgreSQL 16 + PostGIS\n1,000+ OSM Assets · Weather · Works · Inspections · Audit Logs")]
+    subgraph Core["Lean Docker Runtime (`app`: 512MB cap, 1.05GB image) + PostGIS (`db`: 384MB cap)"]
+        API["FastAPI Async Routers (Auth/MFA, Assets/MVT, Sync/AI, Governance, Public Interop)"]
+        DB[("PostgreSQL 16 + PostGIS Alpine\nRLS on All 15 Tables · Internal Network Only")]
     end
 
-    subgraph AI["AI / ML / DL & 5-Agent LangGraph Workforce"]
-        AGENTS["5 LangGraph Agents\nInspection Triage · Compliance Guardrail · Monsoon Budget · Ecosystem Intake · Security Sentinel"]
-        ML["IsolationForest Security Sentinel · PuLP 0-1 ILP Optimizer · YOLO26n ONNX"]
-        GEMMA["Local Multimodal Gemma 4 E2B Engine (Transformers · Zero Ollama)"]
-        MLOPS["Continuous MLOps Verification, Retraining & AgentOps Telemetry"]
+    subgraph AI["Python AI / ML & Single Unified Playbook Agent"]
+        AGENT["Unified Playbook Agent (`unified_agent.py` + `playbook.py`)\nBounded Ring-Buffer Memory (<1 MB) · Prompt-Injection Sanitizer\nInspection Triage · Compliance Guardrail · Monsoon Budget · Citizen Intake · Security Sentinel"]
+        ML["LightGBM · Scikit-Learn · PuLP 0-1 ILP · ONNX Runtime"]
     end
 
     DASH --> WAF
     PWA --> WAF
     QR --> WAF
     REP --> WAF
-    WAF --> AUTH --> API
+    WAF --> AUTH --> RBAC --> API
     API --> DB
     API --> AUDIT
-    API --> PBFT
-    API --> AGENTS
-    AGENTS --> ML
-    AGENTS --> GEMMA
-    API --> MLOPS
+    API --> AGENT
+    AGENT --> ML
 ```
 
 ---
 
-## 3. Tech Stack (Zero Docker · Bare-Metal Windows & Linux)
+## 3. Tech Stack (Rust/PyO3 + Lean Docker + Local Firewall)
 
-- **Frontend**: Angular 22 (Standalone + Signals + `@angular/service-worker` + Tailwind CSS v4 + Dexie.js) + React 19 (Vite Library Mode + MapLibre GL JS + Recharts) + `@kkh25/shared-core` (Tamil `ta` default + English `en` i18n, zero-mock `LiveApiClient`).
-- **Backend**: Python 3.11+ / FastAPI / SQLAlchemy Async / `asyncpg` / GeoAlchemy2 / PostgreSQL 16 + PostGIS + Native RLS across all 15 tables.
-- **AI / ML / DL**: LangGraph (5 agents), `scikit-learn` (`IsolationForest`), `PuLP` (`CBC` 0–1 ILP), `YOLO26n` (`onnxruntime`), local `google/gemma-4-E2B-it` (`transformers`, zero Ollama), Open-Meteo ERA5 weather & AWS/Mapzen Terrarium DEM elevation.
-- **CI/CD & Deployment**: GitHub Actions ([ci-cd.yml](.github/workflows/ci-cd.yml), [mlops-retrain.yml](.github/workflows/mlops-retrain.yml)), Render ([render.yaml](render.yaml)), and Sovereign TN SDC ([tn_sdc_systemd.service](backend/deploy/tn_sdc_systemd.service), [nginx.conf](backend/deploy/nginx.conf)).
+- **Security & Core Native Engine**: Rust/PyO3 (`kkh25_core` in `rust-core/`) — ReDoS-safe WAF (`RegexSet`, GIL released), Argon2id, RFC 6238 TOTP MFA + recovery codes, fail-closed 5-role RBAC & block-scope checks, fast SHA-256 hashing.
+- **Backend**: Python 3.11 / FastAPI / SQLAlchemy Async / `asyncpg` / GeoAlchemy2 / PostgreSQL 16 + PostGIS Alpine (`postgis/postgis:16-3.4-alpine`, internal network only, RLS on all 15 tables).
+- **AI / ML & Unified Agent**: Single playbook-driven agent (`backend/agents/unified_agent.py` + `playbook.py`) with bounded temporary working memory (`<1 MB RAM`), `scikit-learn`, `lightgbm`, `PuLP` (`CBC` 0–1 ILP), `onnxruntime`, `langgraph`.
+- **Docker & Firewall**: Multi-stage `Dockerfile` using lean `backend/requirements-serving.txt` (**1.05 GB image**, down from 2.35 GB), `docker-compose.yml` (**512 MB** `app` + **384 MB** `db` caps, read-only rootfs, log rotation), and host firewall scripts (`scripts/firewall_linux.sh`, `scripts/firewall_windows.ps1`).
+- **Frontend**: Angular 22 + React 19 GIS Studio (MapLibre GL JS, Recharts, Dexie.js offline PWA, Tamil `ta` default + English `en` i18n).
 
 ---
 

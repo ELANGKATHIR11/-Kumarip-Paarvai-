@@ -1,0 +1,28 @@
+[package]
+name = "kkh25_core"
+version = "0.1.0"
+edition = "2021"
+description = "KKH-25 Rust/PyO3 native security, RBAC, MFA, and ReDoS-safe WAF engine"
+
+[lib]
+name = "kkh25_core"
+crate-type = ["cdylib"]
+
+[dependencies]
+pyo3 = { version = "0.22", features = ["extension-module"] }
+argon2 = "0.5"
+rand = "0.8"
+regex = "1.11"
+sha2 = "0.10"
+hmac = "0.12"
+sha1 = "0.10"
+base32 = "0.5"
+hex = "0.4"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+
+[profile.release]
+opt-level = "z"
+lto = true
+codegen-units = 1
+strip = true
