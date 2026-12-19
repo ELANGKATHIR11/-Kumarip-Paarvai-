@@ -1,6 +1,6 @@
 # குமரிப் பார்வை (*Kumarip Paarvai*) — KKH-25 Panchayat Infrastructure Digital Twin
 
-> **Sovereign, Cloud-First + Thin-Edge Multi-Tenant B2G GIS Digital Twin Platform**
+> **Sovereign, Hybrid-Native (Rust/PyO3 + Python FastAPI), Low-Footprint Dockerized Multi-Tenant B2G GIS Digital Twin Platform**
 > Built for the **District Rural Development Agency (DRDA), Kanniyakumari — Rural Development & Panchayat Raj (RD&PR) Department, Government of Tamil Nadu** (Problem ID: **KKH-25**).
 
 <p align="center">
@@ -9,86 +9,146 @@
 
 ---
 
-## 1. The Challenge & Solution
+## 1. Executive Summary & Project Vision
 
-Information about Rural Development assets—**Rural Roads, Overhead Tanks (OHTs), Drains, Public Buildings, Ponds & Minor Tanks, and Streetlights**—is scattered across disconnected registers, making it difficult for officers to plan repairs, avoid duplicate funding, or track lifetime public spend (`₹`) per asset.
+Rural infrastructure data—covering **Rural Roads, Overhead Tanks (OHTs), Storm Drains, Public Buildings, Ponds & Minor Irrigation Tanks, and Streetlights**—is historically fragmented across paper registers, spreadsheets, and siloed departmental portals. That fragmentation leads to **duplicate sanctioning**, **missed Defect Liability Period (DLP) lockouts**, **unmonitored asset decay**, and **opaque public spending**.
 
-**குமரிப் பார்வை (*Kumarip Paarvai*)** puts every Panchayat asset on **one live PostGIS GIS Digital Twin**, pairing each physical asset's permanent **Canonical LGD Asset UID** with:
+**குமரிப் பார்வை (*Kumarip Paarvai*)** unifies every Panchayat asset onto a **single live PostGIS GIS Digital Twin** where each physical asset carries a permanent **Canonical LGD Asset UID**, a standardized **`0–100` Asset Condition Index (ACI)**, a **2023–2026 temporal health timeline**, and tamper-evident cryptographic audit history.
 
-- **Standardized `0–100` Asset Condition Index (ACI)** & **2023–2026 Temporal Condition Timeline**
-- **Automated Spatial Overlap & Active Contractor DLP Lockout Guardrail** (`RED_DLP_LOCKOUT` / `GREEN_CLEARED`)
-- **Mathematical Repair Budget Optimization** via **PuLP 0–1 Integer Linear Programming** (excluding active-DLP assets)
-- **3-Tap Offline-First Field PWA** (QR asset picker, edge blur/brightness check + WebP compression, Tamil voice notes, Dexie.js IndexedDB sync queue)
-- **Login-Free Citizen QR Asset Health Cards** (`/asset/:qrToken`) for Gram Sabha & public transparency
-- **Tamper-Evident Governance**: PostgreSQL SHA-256 hash-chained `audit_logs`, RS256-signed Merkle roots & inclusion proofs, and a 3-tier Permissioned Panchayat Governance PBFT consensus layer
+### What Makes This Architecture Production-Grade
+- **Rust/PyO3 In-Process Security Core (`kkh25_core`)**: Instead of running heavy crypto, RBAC, MFA, and regex firewall scanning inside Python's GIL, all hot security paths execute in **compiled native Rust** (via PyO3) with the **GIL released** — zero extra container overhead, zero HTTP serialization hop, and linear-time ReDoS-safe WAF inspection.
+- **Defense-in-Depth Local Firewalls**: Combines an in-process Rust `RegexSet` WAF (blocking SQLi, XSS, path traversal, and SSRF metadata probes), strict CORS/security headers, rate limiting, Docker internal bridge isolation (PostgreSQL has **no published host port**), and host-level firewall hardening scripts (`ufw` for Linux, Windows Defender `netsh`/PowerShell for Windows).
+- **Single Unified Playbook AI Agent (`unified_agent.py` + `playbook.py`)**: Replaces 5 separate agent instances with **one lightweight playbook-driven orchestrator** capable of executing all 5 governance workflows (`inspection_triage`, `compliance_guardrail`, `monsoon_budget`, `ecosystem_intake`, `security_sentinel`). It maintains a **bounded FIFO ring-buffer working memory** (`max_entries_per_tenant=64`, `<1 MB RAM`) to reuse prior run context and latency metrics while sanitizing all free-text inputs against prompt injection.
+- **Lean, Bounded Docker Footprint**: Multi-stage build compiling the Rust wheel (`opt-level = "z"`, `lto = true`, `strip = true`) into a slim Python 3.11 serving image (**1.05 GB**, down **55%** from 2.35 GB), running as a **non-root user** (`appuser`) on a **read-only root filesystem** with explicit RAM caps (`app`: **512 MB**, `db`: **384 MB**; live idle RAM: **~93 MiB total**) and `10m` log rotation.
 
 ---
 
-## 2. System Architecture
+## 2. Detailed End-to-End System Architecture
 
 ```mermaid
 flowchart TB
-    subgraph Client["Hybrid Frontend (Angular 22 Shell + React 19 GIS Studio)"]
-        DASH["GIS Command Center (/dashboard)\nMapLibre GL JS · MVT Tiles · 3D Tilt · TimeSlider · PuLP Drawer"]
-        PWA["Offline Field PWA (/field)\nDexie.js Outbox · QR Scanner · Tamil Voice · WebP Gate"]
-        QR["Public Citizen QR Card (/asset/:qrToken)\nLogin-Free Transparency & Defect Reporting"]
-        REP["Governance & Reports Hub (/reports)\nGram Sabha PDF · SASTA Pack · QR Plates · AI/Security Telemetry"]
+    subgraph Users["Actors & External Clients"]
+        CIT["Citizen / Gram Sabha\n(Public QR Transparency)"]
+        FIELD["Field Staff / Overseer\n(Offline-First PWA)"]
+        ENG["Block Engineer\n(Block-Scoped BOLA/IDOR)"]
+        ADMIN["DRDA Admin / Super Admin\n(District Governance & MFA)"]
     end
 
-    subgraph Sec["Rust/PyO3 Security Core (`kkh25_core`) + Local Firewall"]
-        WAF["ReDoS-Safe Rust WAF (`RegexSet`, GIL Released) + Host Firewall Scripts"]
-        AUTH["Argon2id + RS256 JWT + TOTP RFC 6238 MFA + Rotating HttpOnly Cookies"]
-        RBAC["Fail-Closed 5-Role RBAC + Block-Scope BOLA/IDOR Checks"]
-        AUDIT["SHA-256 Hash-Chained Audit Ledger + RS256 Merkle Proofs"]
+    subgraph Client["Frontend Layer (Angular 22 Shell + React 19 GIS Studio)"]
+        DASH["GIS Command Center (/dashboard)\nMapLibre GL JS · MVT Vector Tiles · 3D Tilt · TimeSlider · PuLP Budget Drawer"]
+        PWA["Offline Field PWA (/field)\nDexie.js IndexedDB Outbox · QR Scanner · Tamil Voice · WebP Compression"]
+        QR["Citizen QR Health Card (/asset/:qrToken)\nLogin-Free Public Defect Reporting & History"]
+        REP["Governance & Reports Hub (/reports)\nGram Sabha PDF · SASTA Pack · QR Plates · WAF & Agent Telemetry"]
     end
 
-    subgraph Core["Lean Docker Runtime (`app`: 512MB cap, 1.05GB image) + PostGIS (`db`: 384MB cap)"]
-        API["FastAPI Async Routers (Auth/MFA, Assets/MVT, Sync/AI, Governance, Public Interop)"]
-        DB[("PostgreSQL 16 + PostGIS Alpine\nRLS on All 15 Tables · Internal Network Only")]
+    subgraph HostFW["Layer 1: Host & Container Network Firewall"]
+        NETFW["Linux UFW (scripts/firewall_linux.sh) / Windows Defender (scripts/firewall_windows.ps1)\nDefault-Deny Inbound · Blocks Direct External TCP 5432 & 8000"]
+        DOCKER_NET["Docker Bridge Network (kkh25_internal)\napp exposed only on 127.0.0.1:8000 · db internal-only (no host port)"]
     end
 
-    subgraph AI["Python AI / ML & Single Unified Playbook Agent"]
-        AGENT["Unified Playbook Agent (`unified_agent.py` + `playbook.py`)\nBounded Ring-Buffer Memory (<1 MB) · Prompt-Injection Sanitizer\nInspection Triage · Compliance Guardrail · Monsoon Budget · Citizen Intake · Security Sentinel"]
-        ML["LightGBM · Scikit-Learn · PuLP 0-1 ILP · ONNX Runtime"]
+    subgraph Runtime["Single Lean Docker Container: kkh25-app (512 MB RAM Cap · Read-Only RootFS · Non-Root appuser)"]
+        direction TB
+        subgraph FastAPI["Python 3.11 / FastAPI Async Core"]
+            MW["Security Headers + Request-ID + SlowAPI Rate Limiter + Strict CORS"]
+            ROUTERS["Domain Routers\n/api/v1/auth (+ /mfa/enroll, /mfa/verify)\n/api/v1/assets · /api/v1/sync · /api/v1/governance · /api/v1/public"]
+            BRIDGE["Python Bridge (backend/security/rust_bridge.py)\nGraceful Fallback · Zero Serialization Overhead"]
+        end
+
+        subgraph RustCore["Rust/PyO3 Native Security Engine (rust-core/ -> kkh25_core.so)"]
+            RWAF["ReDoS-Safe WAF (regex::RegexSet, GIL Released)\nSQLi · XSS · Path Traversal · SSRF Metadata"]
+            RCRYPTO["Argon2id Hashing & Verification (GIL Released)\nSHA-256 Token & Audit Hash-Chaining"]
+            RMFA["RFC 6238 TOTP MFA (HMAC-SHA1, ±1 Skew)\nConstant-Time Verify · 10 Single-Use Recovery Codes"]
+            RRBAC["Fail-Closed 5-Role RBAC + Block-Scope Guard\nSAAS_SUPER_ADMIN · DRDA_ADMIN · BLOCK_ENGINEER · FIELD_STAFF · PUBLIC_CITIZEN"]
+        end
+
+        subgraph UnifiedAI["Single Unified Playbook Agent & Lean CPU ML"]
+            AGENT["UnifiedPlaybookAgent (backend/agents/unified_agent.py)\nPrompt-Injection Sanitizer · Bounded Working Memory (64 entries/tenant, <1 MB RAM)"]
+            PB["Playbook (backend/agents/playbook.py)\n1. inspection_triage\n2. compliance_guardrail (RED_DLP_LOCKOUT / GREEN_CLEARED)\n3. monsoon_budget (Eligible Non-DLP Selection)\n4. ecosystem_intake (Citizen QR Classification)\n5. security_sentinel (WAF & Login Anomaly Scoring)"]
+            ML["CPU Inference Stack (requirements-serving.txt)\nLightGBM · Scikit-Learn · PuLP 0-1 ILP · ONNX Runtime · LangGraph"]
+        end
     end
 
-    DASH --> WAF
-    PWA --> WAF
-    QR --> WAF
-    REP --> WAF
-    WAF --> AUTH --> RBAC --> API
-    API --> DB
-    API --> AUDIT
-    API --> AGENT
+    subgraph DataLayer["Data Container: kkh25-db (postgis/postgis:16-3.4-alpine · 384 MB RAM Cap)"]
+        PG[("PostgreSQL 16 + PostGIS\nshared_buffers=64MB · work_mem=4MB · max_connections=30\nNative RLS (app.current_tenant_id) on All 15 Tables\nUsers (+ MFA Columns) · Assets · Works · Inspections · Audit Hash Chain")]
+        VOL[("Named Volume: kkh25_pgdata\nPersistent Across Restarts & VHDX Compaction")]
+    end
+
+    CIT --> QR
+    FIELD --> PWA
+    ENG --> DASH
+    ADMIN --> DASH
+    ADMIN --> REP
+
+    DASH --> NETFW
+    PWA --> NETFW
+    QR --> NETFW
+    REP --> NETFW
+
+    NETFW --> DOCKER_NET --> MW
+    MW --> BRIDGE
+    BRIDGE --> RWAF
+    RWAF --> ROUTERS
+    ROUTERS --> BRIDGE
+    BRIDGE --> RCRYPTO
+    BRIDGE --> RMFA
+    BRIDGE --> RRBAC
+    ROUTERS --> AGENT
+    AGENT --> PB
     AGENT --> ML
+    ROUTERS -->|"SQLAlchemy Async + asyncpg + RLS set_config"| PG
+    PG --- VOL
 ```
 
 ---
 
-## 3. Tech Stack (Rust/PyO3 + Lean Docker + Local Firewall)
+## 3. Core Components & Resource Footprint
 
-- **Security & Core Native Engine**: Rust/PyO3 (`kkh25_core` in `rust-core/`) — ReDoS-safe WAF (`RegexSet`, GIL released), Argon2id, RFC 6238 TOTP MFA + recovery codes, fail-closed 5-role RBAC & block-scope checks, fast SHA-256 hashing.
-- **Backend**: Python 3.11 / FastAPI / SQLAlchemy Async / `asyncpg` / GeoAlchemy2 / PostgreSQL 16 + PostGIS Alpine (`postgis/postgis:16-3.4-alpine`, internal network only, RLS on all 15 tables).
-- **AI / ML & Unified Agent**: Single playbook-driven agent (`backend/agents/unified_agent.py` + `playbook.py`) with bounded temporary working memory (`<1 MB RAM`), `scikit-learn`, `lightgbm`, `PuLP` (`CBC` 0–1 ILP), `onnxruntime`, `langgraph`.
-- **Docker & Firewall**: Multi-stage `Dockerfile` using lean `backend/requirements-serving.txt` (**1.05 GB image**, down from 2.35 GB), `docker-compose.yml` (**512 MB** `app` + **384 MB** `db` caps, read-only rootfs, log rotation), and host firewall scripts (`scripts/firewall_linux.sh`, `scripts/firewall_windows.ps1`).
-- **Frontend**: Angular 22 + React 19 GIS Studio (MapLibre GL JS, Recharts, Dexie.js offline PWA, Tamil `ta` default + English `en` i18n).
+### Live Verified Stack Footprint
+| Container | Image | Role | Ports | RAM Limit | Live Idle RAM |
+|---|---|---|---|---|---|
+| `kkh25-app` | `kkh-25-panchayat-infrastructure-digital-twin-app:latest` (**1.05 GB**, down from **2.35 GB**) | FastAPI + Rust/PyO3 `kkh25_core` + Unified Playbook Agent | `127.0.0.1:8000->8000/tcp` | `512 MiB` | **~67 MiB** |
+| `kkh25-db` | `postgis/postgis:16-3.4-alpine` | PostgreSQL 16 + PostGIS with RLS | Internal `5432/tcp` only | `384 MiB` | **~26 MiB** |
+| **Total** | | | | **896 MiB max** | **~93 MiB idle** |
+
+### Key Directories
+- **`rust-core/`**: Compiled PyO3 crate (`Cargo.toml`, `pyproject.toml`, `src/lib.rs`) implementing Argon2id, RFC 6238 TOTP MFA, recovery codes, fail-closed RBAC/block-scope checks, linear-time WAF scanning, and SHA-256 hashing.
+- **`backend/security/`**:
+  - `rust_bridge.py` — thin Python bridge to `kkh25_core` with pure-Python fallback.
+  - `firewall.py` — in-process WAF middleware backed by Rust `RegexSet`.
+  - `auth.py` — RS256 JWT issuance/rotation, `HttpOnly; SameSite=Strict` refresh cookies, brute-force lockout, Rust SHA-256 token hashing.
+  - `tenant.py` — fail-closed PostgreSQL RLS (`set_config('app.current_tenant_id', ..., true)`) and Rust-verified 5-role RBAC + BOLA/IDOR block scoping.
+- **`backend/agents/`**:
+  - `playbook.py` — structured objectives, guardrails, and output contracts for all 5 governance tasks.
+  - `unified_agent.py` — single playbook dispatcher with prompt-injection sanitization and bounded FIFO temporary memory.
+- **`backend/alembic/versions/0002_add_mfa_columns.py`**: Adds `mfa_enabled`, `mfa_secret_enc`, and `mfa_recovery_hashes` columns to `users`.
+- **`backend/requirements-serving.txt`**: Lean production dependency set (excludes heavy plotting/training packages like `shap`, `matplotlib`, `plotly`, `numba`/`llvmlite`, `catboost`, `torch`, `ultralytics`).
+- **`scripts/firewall_linux.sh` & `scripts/firewall_windows.ps1`**: Host-level firewall hardening scripts blocking direct external access to TCP `5432` and `8000`.
+- **`Dockerfile`, `docker-compose.yml`, `.dockerignore`**: Multi-stage low-SSD, bounded-RAM container setup with log rotation (`max-size: 10m`, `max-file: 3`).
 
 ---
 
-## 4. Quick Start (Bare-Metal)
+## 4. Quick Start (Docker)
 
-```bat
-setup_all.bat
-start_all.bat
+```powershell
+# Build the lean multi-stage image (compiles Rust/PyO3 wheel inside Stage 1)
+docker compose build
+
+# Start PostgreSQL/PostGIS and the FastAPI + Rust/PyO3 app
+docker compose up -d
+
+# Inspect live RAM & CPU footprint
+docker stats --no-stream
+
+# Health check
+curl http://127.0.0.1:8000/health
 ```
 
-Or run verification manually:
-
-```bash
-npm install
-npm run build
-npm run test
-python -m pytest backend/tests -q
+### Keeping SSD Footprint Low on Windows (WSL2)
+```powershell
+docker builder prune -f
+# Optional (Administrator PowerShell, after quitting Docker Desktop):
+wsl --shutdown
+# compact docker_data.vhdx via diskpart to return freed blocks to Windows
 ```
 
 ---
