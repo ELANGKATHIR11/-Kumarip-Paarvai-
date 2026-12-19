@@ -19,6 +19,12 @@ services:
     depends_on:
       db:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 15s
     mem_limit: 512m
     memswap_limit: 512m
     cpus: "1.0"
@@ -68,9 +74,39 @@ services:
         max-size: "10m"
         max-file: "3"
 
+  caddy:
+    image: caddy:2-alpine
+    container_name: kkh25-caddy
+    profiles: ["prod"]
+    restart: unless-stopped
+    environment:
+      KKH25_DOMAIN: ${KKH25_DOMAIN:-localhost}
+    ports:
+      - "80:80"
+      - "443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks:
+      - kkh25_internal
+    depends_on:
+      app:
+        condition: service_healthy
+    mem_limit: 64m
+    memswap_limit: 64m
+    cpus: "0.25"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
 networks:
   kkh25_internal:
     driver: bridge
 
 volumes:
   kkh25_pgdata:
+  caddy_data:
+  caddy_config:

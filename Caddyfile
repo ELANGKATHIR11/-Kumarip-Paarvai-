@@ -1,0 +1,20 @@
+# Production TLS reverse proxy for KKH-25 (automatic HTTPS via Let's Encrypt)
+# Usage: set KKH25_DOMAIN=your.domain.gov.in and run:
+#   docker compose --profile prod up -d
+
+{$KKH25_DOMAIN:localhost} {
+	encode gzip zstd
+
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy app:8000 {
+		header_up X-Forwarded-Proto {scheme}
+		header_up X-Real-IP {remote_host}
+	}
+}
