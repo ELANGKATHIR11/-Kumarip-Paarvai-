@@ -653,10 +653,10 @@ async def get_agentops_metrics(
             await session.execute(
                 text(
                     """
-                    SELECT agent_name, status, latency_ms, completed_at, created_at
+                    SELECT agent_name, status, latency_ms, completed_at, started_at AS created_at
                     FROM agent_runs
                     WHERE tenant_id = :tenant_id
-                    ORDER BY created_at DESC
+                    ORDER BY started_at DESC
                     LIMIT 200
                     """
                 ),
