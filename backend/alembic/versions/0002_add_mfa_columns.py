@@ -10,7 +10,7 @@ import sqlalchemy as sa
 from alembic import op
 
 revision = "0002_add_mfa_columns"
-down_revision = None
+down_revision = "20261214_0001"
 branch_labels = None
 depends_on = None
 
