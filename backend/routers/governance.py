@@ -550,7 +550,7 @@ async def get_blockchain_status(
     principal: AuthenticatedPrincipal = Depends(get_current_principal),
 ) -> dict[str, Any]:
     from backend.config import get_settings
-    from backend.security.audit import verify_audit_chain
+    from backend.security.audit import verify_audit_chain_rows as verify_audit_chain
     from backend.security.blockchain import build_blockchain_anchor_summary
 
     settings = get_settings()
